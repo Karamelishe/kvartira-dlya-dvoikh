@@ -25,13 +25,79 @@ function buildApartment(scene) {
   function solid(x,z,w,d){obstacles.push({x,z,w,d})}
   function finishCut(material){if(!cutMaterials.includes(material))cutMaterials.push(material);return material}
   function wall(x,z,w,d,y0=0,y1=ceiling,material=m.wall){
-    box(x,(y0+y1)/2,z,w,y1-y0,d,finishCut(material));if(y0<100&&y1>120)solid(x,z,w,d)
+    const o=box(x,(y0+y1)/2,z,w,y1-y0,d,finishCut(material));
+    if(material===m.wall){
+      // Anchor the relief in centimetres so it continues across lintels and window openings.
+      const geo=o.geometry=cube.clone(),{position,normal,uv}=geo.attributes;
+      for(let i=0;i<uv.count;i++){
+        const X=x+position.getX(i)*w,Y=y0+(position.getY(i)+.5)*(y1-y0),Z=z+position.getZ(i)*d;
+        uv.setXY(i,(Math.abs(normal.getX(i))>.5?Z:X)/18, (Math.abs(normal.getY(i))>.5?Z:Y)/18)
+      }
+    }
+    if(y0<100&&y1>120)solid(x,z,w,d)
   }
   function floor(x,z,w,d,t,repeatX,repeatZ,c){
     const tx=t.clone();tx.needsUpdate=true;tx.repeat.set(repeatX,repeatZ);const material=mat(c,{map:tx});
     const o=add(new T.PlaneGeometry(w,d),material,x,.05,z);o.rotation.x=-Math.PI/2;o.castShadow=false;return material
   }
   const floors=[floor(275,348.5,550,697,wood,2.1,2.9,0xf5dfc2)];
+  const originalFloor=floors[0].map,finishMaps={};
+  function referenceFinish(id){
+    if(finishMaps[id])return finishMaps[id];
+    const wallpaper=id==='wall',c=document.createElement('canvas'),s=wallpaper?256:1024;
+    c.width=c.height=s;
+    const g=c.getContext('2d'),im=g.createImageData(s,s),p=im.data,tau=2*Math.PI;
+    let seed=wallpaper?1681:31907;
+    function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+    // Periodic value noise keeps fibres and pore detail continuous at the tile edges.
+    function noise(nx,ny){
+      const a=Float32Array.from({length:nx*ny},()=>random()*2-1);
+      return (u,v)=>{
+        let x=(u-Math.floor(u))*nx,y=(v-Math.floor(v))*ny,i=Math.floor(x),j=Math.floor(y);
+        x-=i;y-=j;x=x*x*(3-2*x);y=y*y*(3-2*y);
+        const k=(i+1)%nx,l=((j+1)%ny)*nx;j*=nx;
+        return (a[j+i]*(1-x)+a[j+k]*x)*(1-y)+(a[l+i]*(1-x)+a[l+k]*x)*y
+      }
+    }
+    const thread=noise(92,8),slub=noise(85,55),drift=noise(12,5),pores=noise(413,38),grain=noise(37,6);
+    const boards=Array.from({length:12},()=>({phase:random(),bias:random()*11-5,kx:.18+random()*.64,ky:.19+random()*.62,knot:random()>.24}));
+    const offsets=[.10,.55,.31,.84,.16,.68];
+    for(let y=0;y<s;y++)for(let x=0;x<s;x++){
+      const u=x/s,v=y/s,k=(y*s+x)*4;let value;
+      if(wallpaper){
+        const a=u+.0035*drift(u,v),r=thread(a,v);
+        value=11*r+10*slub(a,v)+5*Math.sin(tau*(77*a+.14*r))+(random()-.5)*8;
+        p[k]=207+value;p[k+1]=201+value;p[k+2]=197+value
+      }else{
+        const col=Math.floor(6*u),a=u*6-col,along=v*2+offsets[col],row=Math.floor(along)%2,b=along-Math.floor(along),board=boards[2*col+row];
+        const dx=a-board.kx,dy=(b-board.ky)*5.6,dist=Math.sqrt(dx*dx+dy*dy);
+        const bend=board.knot?Math.exp(-dist*dist*4):0;
+        const flow=a+.034*Math.sin(tau*(b+board.phase))+.038*grain(a*.42+board.phase,b*.5)+dx*bend*.85;
+        const rings=.5+.5*Math.cos(tau*(flow*9+.36*Math.sin(flow*12+board.phase*9)));
+        const seam=Math.min(a,1-a)*s/6<1.6||Math.min(b,1-b)*s/2<1.5;
+        const knot=board.knot?Math.exp(-dist*dist*110)*(17+9*Math.cos(dist*85)):0;
+        value=board.bias+7*grain(flow*.5+board.phase,b*.45)-8*Math.pow(rings,4)+10*pores(flow/6+board.phase,b/2)+4*(random()-.5)-knot-(seam?16:0);
+        p[k]=187+value;p[k+1]=170+value;p[k+2]=145+value
+      }
+      p[k+3]=255
+    }
+    g.putImageData(im,0,0);
+    const map=new T.CanvasTexture(c);map.encoding=T.sRGBEncoding;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
+    if(!wallpaper)map.repeat.set(550/114,697/236); // 19 cm boards, 118 cm between end joints.
+    return finishMaps[id]=map
+  }
+  function setFinish(id,color,textured){
+    const material=id==='floor'?floors[0]:m[id];
+    const map=textured?referenceFinish(id):id==='floor'?originalFloor:material===m.wall?null:material.map;
+    material.color.set(textured?0xffffff:color);
+    if(material.map!==map){material.map=map;material.needsUpdate=true}
+    if(id==='wall'){const bump=textured?map:null;if(material.bumpMap!==bump){material.bumpMap=bump;material.bumpScale=.075;material.needsUpdate=true}}
+  }
+  function finishPreview(id){
+    const c=document.createElement('canvas'),source=referenceFinish(id).image;c.width=c.height=72;
+    const size=id==='wall'?94:360;c.getContext('2d').drawImage(source,0,0,size,size,0,0,72,72);
+    return c.toDataURL()
+  }
   floor(468.5,385,163,290,tile,3,5,0xdfdace).polygonOffset=true;
   const raiseTile=()=>{scene.children[scene.children.length-1].position.y=.35};
   raiseTile();floor(415,614,270,166,tile,5,3,0xe3ded3);raiseTile();
@@ -391,7 +457,7 @@ function buildApartment(scene) {
     for(let i=0;i<5;i++)tube(6+(i%2)*2,132,z+i*len/5,3.8,4,247,curtain)
   }
   plant(22,308,46);
-  return {m,floors,groups,doors,handles,sockets,obstacles,cutMaterials,clipping};
+  return {m,floors,setFinish,finishPreview,groups,doors,handles,sockets,obstacles,cutMaterials,clipping};
 }
 
 

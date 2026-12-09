@@ -3,6 +3,9 @@
   document.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>{
     panel.forEach(el=>el.hidden=el.id!==button.dataset.tab);
     document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    if(button.dataset.tab==='finish')for(const swatch of document.querySelectorAll('[data-preview]')){
+      swatch.style.backgroundImage='url('+model.finishPreview(swatch.dataset.preview)+')';swatch.style.backgroundSize='cover';delete swatch.dataset.preview
+    }
   });
   const stage=$('#viewport');
   let renderer;
@@ -59,15 +62,15 @@
   for(const [id,g] of Object.entries(model.groups)){let b=document.createElement('button');b.className='light';b.id='light-'+id;b.textContent=g.name;b.onclick=()=>toggleLight(id);$('#lightList').append(b)}
   function setNight(){night=!night;refreshLights()}$('#day').onclick=setNight;
   const palettes={
-    wall:{name:'Стены',options:[['Тёплый белый','#f5eee0'],['Шалфей','#c2cebb'],['Песочный','#dbcab3'],['Дымчато-синий','#b5c5ce']]},
-    floor:{name:'Деревянный пол',options:[['Светлый дуб','#f5dfc2'],['Натуральный дуб','#ddb383'],['Орех','#aa815f']]},
+    wall:{name:'Стены',options:[['Тёплый белый','#f5eee0'],['Шалфей','#c2cebb'],['Песочный','#dbcab3'],['Дымчато-синий','#b5c5ce'],['Льняные обои','#cfc9c5',true]]},
+    floor:{name:'Деревянный пол',options:[['Светлый дуб','#f5dfc2'],['Натуральный дуб','#ddb383'],['Орех','#aa815f'],['Дуб с сучками','#bbaa91',true]]},
     front:{name:'Мебельные фасады',options:[['Серо-бежевый','#b7b2a1'],['Молочный','#e5dfcf'],['Оливковый','#8c9a7f'],['Графит','#646b68']]}
   };
   let saved={};try{saved=JSON.parse(localStorage.getItem('apartment-b-finishes'))||{}}catch{}
   function applyFinish(id,index){
     const p=palettes[id];if(!Number.isInteger(index)||!p.options[index])index=0;
-    saved[id]=index;const [name,color]=p.options[index];
-    (id==='floor'?model.floors:[model.m[id]]).forEach(m=>m.color.set(color));
+    saved[id]=index;const [name,color,textured]=p.options[index];
+    model.setFinish(id,color,textured);
     document.querySelectorAll('[data-finish="'+id+'"]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
     document.getElementById('chosen-'+id).textContent=name;
     try{localStorage.setItem('apartment-b-finishes',JSON.stringify(saved))}catch{}dirty=true
@@ -75,9 +78,10 @@
   for(const [id,p] of Object.entries(palettes)){
     const field=document.createElement('fieldset'),legend=document.createElement('legend'),current=document.createElement('span'),row=document.createElement('div');current.id='chosen-'+id;
     legend.append(p.name+' · ',current);field.append(legend,row);row.className='swatches';$('#palettes').append(field);
-    p.options.forEach(([name,color],index)=>{const b=document.createElement('button');b.dataset.finish=id;b.title=name;b.setAttribute('aria-label',p.name+' — '+name);b.style.setProperty('--sw',color);b.onclick=()=>applyFinish(id,index);row.append(b)});applyFinish(id,saved[id])
+    p.options.forEach(([name,color,textured],index)=>{const b=document.createElement('button');b.dataset.finish=id;if(textured)b.dataset.preview=id;b.title=name;b.setAttribute('aria-label',p.name+' — '+name);b.style.setProperty('--sw',color);b.onclick=()=>applyFinish(id,index);row.append(b)});applyFinish(id,saved[id])
   }
   $('#resetFinishes').onclick=()=>Object.keys(palettes).forEach(id=>applyFinish(id,0));
+  $('#photoFinishes').onclick=()=>{for(const id of ['wall','floor'])applyFinish(id,palettes[id].options.findIndex(option=>option[2]))};
   const target=new T.Vector3(212,25,349);
   function cameraUpdate(){
     if(mode==='walk'){camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0,'YXZ')}
