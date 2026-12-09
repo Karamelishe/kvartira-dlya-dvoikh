@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f5f2eb"><title>Квартира для двоих · 3D-тур</title><link rel="stylesheet" href="style.css"></head>
+<body><main><aside><header><span class="overline">Интерьер &nbsp;/&nbsp; Вариант Б</span><h1>Квартира<br><i>для двоих</i></h1></header>
+<nav class="tabs" aria-label="Инструменты"><button data-tab="rooms" aria-pressed="true">Тур</button><button data-tab="finish">Отделка</button><button data-tab="lights">Свет</button><button data-tab="plans">Планы</button></nav>
+<section id="rooms"><h2>Точки обзора</h2><div id="views"></div></section>
+<section id="finish" hidden><h2>Материалы интерьера</h2><div id="palettes"></div><button id="resetFinishes" class="plain">Исходная палитра</button></section>
+<section id="lights" hidden><h2>Группы освещения</h2><div id="lightList"></div></section>
+<section id="plans" hidden><h2>Эскизы квартиры</h2><div class="sheets"><a href="variant-b-uglovoy-komod.png" target="_blank">Мебель и хранение ↗</a><a href="variant-b-svet-rozetki.png" target="_blank">Свет и розетки ↗</a><a href="variant-b-vannaya-sm.png" target="_blank">Ванная и стиральная машина ↗</a></div><p>Площади комнат взяты с фотографии. Подоконники спальни и кухни-гостиной — 45 см от пола по вашему замеру. Остальные размеры стен и проёмов восстановлены по пропорциям. Высота потолка в модели — 2,7 м, до обмера.</p></section>
+<footer>План по фотографии · Эскиз интерьера</footer></aside>
+<div id="stage"><div id="viewport" tabindex="0" aria-label="Интерактивная трёхмерная квартира"></div><div class="topbar"><strong id="activeView">Обзор квартиры</strong><button id="day" aria-pressed="false">☼ &nbsp; День</button></div><div id="notice" role="status" hidden></div>
+<div class="bottom"><span id="help">Тяните для вращения · Колесо для масштаба</span><button id="walk">Начать прогулку</button></div>
+<div id="pad" hidden aria-label="Движение"><button data-move="w" aria-label="Вперёд">↑</button><button data-move="a" aria-label="Влево">←</button><button data-move="s" aria-label="Назад">↓</button><button data-move="d" aria-label="Вправо">→</button></div>
+<div id="fallback" hidden><h2>Для 3D нужен WebGL</h2><p>Откройте тур в браузере с аппаратным ускорением. Эскизы доступны на вкладке «Планы».</p></div></div></main>
+<script src="three.min.js"></script><script src="model.js"></script><script src="tour.js"></script></body></html>
+
+
