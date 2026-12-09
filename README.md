@@ -7,6 +7,9 @@
 - [Кухня и стойка](https://karamelishe.github.io/kvartira-dlya-dvoikh/#kitchen)
 - [Мойка и угловой шкаф](https://karamelishe.github.io/kvartira-dlya-dvoikh/#sink)
 - [Спальня с вечерним контуром](https://karamelishe.github.io/kvartira-dlya-dvoikh/#ceiling)
+- [План мебели и хранения](https://karamelishe.github.io/kvartira-dlya-dvoikh/variant-b-uglovoy-komod.png)
+- [Свет и розетки](https://karamelishe.github.io/kvartira-dlya-dvoikh/variant-b-svet-rozetki.png)
+- [Ванная и стиральная машина](https://karamelishe.github.io/kvartira-dlya-dvoikh/variant-b-vannaya-sm.png)
 
 ## Обновление тура
 
