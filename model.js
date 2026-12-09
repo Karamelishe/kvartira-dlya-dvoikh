@@ -115,11 +115,6 @@ function buildApartment(scene) {
   desk(72,140,'desk1');desk(214,120,'desk2');
   box(147,88,45,3,74,88,m.sage);plant(167,52,16,76);
   // Kitchen, peninsula, seats and appliances.
-  function cabinet(x,z,w,d,orientation='front'){
-    box(x,46,z,w-1,87,d-1,m.front);
-    if(orientation==='front')box(x,76,z+d/2,Math.min(w-8,20),2,2,m.dark);
-    else box(x-w/2,75,z,2,2,19,m.dark);
-  }
   // The main run starts at x=302. Three 60 cm bays end at the blind corner.
   // The return starts at z=62: filler 10, dishwasher 45, sink 61, refrigerator 60.
   const coffeeX=332,ovenX=392,microX=452;
@@ -309,21 +304,25 @@ function buildApartment(scene) {
   for(const [x,material] of [[107,m.linen],[210,mat(0xb7835f)]]){const p=box(x,67,299,32,31,10,material);p.rotation.x=-.20;p.rotation.z=x===107?-.14:.18}
   light('living','Гостиная',173,235,174,1,390);fixture('living',173,265,174,21);
   // Bedroom, TV, corner dresser, bedside lamps and storage.
-  rug(137,581,211,216,mat(0xd0c2ae));solid(137,595,160,200);
-  box(137,21,593,160,34,200,m.oak);box(137,45,593,160,20,200,m.white);
-  box(137,58,562,161,9,135,m.linen);box(137,64,545,162,4,33,m.sage);box(137,55,693,166,108,5,m.oak);
-  for(const x of [97,177])oval(x,63,658,69,15,41,m.white);
-  for(const [x,id,n] of [[37,'bed1','Левое бра'],[236,'bed2','Правое бра']]){
-    solid(x,674,35,35);box(x,26,674,35,47,35,m.oak);box(x,29,655,24,1.2,1.2,m.dark);
-    light(id,n,x,127,677,.48,145,false);box(x,134,691,8,13,6,m.brass);
-    const shade=tube(x,135,683,6,8,14,m.white);action(shade,'light',id);fixture(id,x,128,683,6,2);
-    socket(n+' · розетки у тумбы',x,67,697,Math.PI,2)
+  rug(137,445,211,216,mat(0xd0c2ae));solid(137,433,160,200);
+  box(137,21,433,160,34,200,m.oak);box(137,45,433,160,20,200,m.white);
+  box(137,58,464,161,9,135,m.linen);box(137,64,481,162,4,33,m.sage);box(137,55,333,166,108,5,m.oak);
+  for(let x=58;x<=216;x+=7)box(x,78,336.5,2.1,57,1.4,m.oak);
+  for(const x of [97,177])oval(x,63,368,69,15,41,m.white);
+  for(const [x,id,n] of [[236,'bed1','Левое бра'],[37,'bed2','Правое бра']]){
+    solid(x,352,35,35);box(x,26,352,35,47,35,m.oak);box(x,29,370,24,1.2,1.2,m.dark);
+    light(id,n,x,127,349,.48,145,false);box(x,134,335,8,13,6,m.brass);
+    const shade=tube(x,135,343,6,8,14,m.white);action(shade,'light',id);fixture(id,x,128,343,6,2);
+    socket(n+' · розетки у тумбы',x,67,329,0,2)
   }
-  box(137,148,331,102,60,4,m.dark);box(137,148,333.5,98,56,1,m.screen);
-  socket('Телевизор · питание и Ethernet',166,110,329,0,2);
-  cabinet(259,378,35,100,'side');solid(259,378,35,100);
-  for(const y of [29,56])box(241.5,y,378,1,1.4,95,m.seam);plant(256,351,25,90);
-  light('bedroom','Спальня',130,237,450,1,315);fixture('bedroom',130,265,450,19);
+  // The wall bracket leaves room for the power and data plate behind the TV.
+  box(137,148,691,102,60,4,m.dark);box(137,148,688.5,98,56,1,m.screen);
+  socket('Телевизор · питание и Ethernet',157,125,697,Math.PI,2);
+  box(137,148,695,25,15,4,m.dark);
+  solid(223,678.5,100,35);box(223,46,678.5,100,87,35,m.front);
+  for(const y of [29,56])box(223,y,660.8,96,1.2,.6,m.seam);
+  box(223,76,659.7,20,2,2,m.dark);plant(255,681,25,89.5);
+  light('bedroom','Спальня',130,237,576,1,315);fixture('bedroom',130,265,576,19);
   // The lens is a continuous strip flush with the underside of the stretch ceiling.
   const reflectedLight=new T.SpotLight(0xffcc98,0,385,1.08,.9,1.6);
   reflectedLight.target.position.set(138,0,518);scene.add(reflectedLight.target);
@@ -391,7 +390,6 @@ function buildApartment(scene) {
   for(const [z,len] of [[443,17],[567,16],[114,12]]){
     for(let i=0;i<5;i++)tube(6+(i%2)*2,132,z+i*len/5,3.8,4,247,curtain)
   }
-  for(let x=58;x<=216;x+=7)box(x,78,689.5,2.1,57,1.4,m.oak);
   plant(22,308,46);
   return {m,floors,groups,doors,handles,sockets,obstacles,cutMaterials,clipping};
 }
